@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM CRITICAL FAILURE</title>
+    <style>
+        body { 
+            background-color: #000; color: #f00; 
+            font-family: 'Courier New', Courier, monospace; 
+            margin: 0; padding: 20px; overflow: hidden; text-align: left;
+        }
+        #timer { font-size: 60px; text-align: center; color: yellow; margin-bottom: 20px; }
+        .log { font-size: 12px; margin-bottom: 5px; }
+        .danger { color: white; background: red; padding: 2px; }
+        
+        /* شاشة الرعب المخفية */
+        #jumpscare {
+            display: none; position: fixed; top: 0; left: 0; 
+            width: 100%; height: 100%; background: black;
+            z-index: 9999; justify-content: center; align-items: center;
+        }
+        #jumpscare img { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body onclick="activateChaos()">
+
+    <div id="main-ui">
+        <div id="timer">30</div>
+        <div id="console">>> نظام الحماية: مُعطل <br> >> اضغط لتشريع عملية الاختراق...</div>
+    </div>
+
+    <div id="jumpscare">
+        <img src="https://i.imgur.com/H6Y9K9u.jpg" alt="BOOM">
+        <audio id="screamSound" src="https://www.soundboard.com/handler/DownLoadTrack.ashx?cliptitle=Scream&filename=24/246115-4190c102-15f9-4674-9541-0775d78a8731.mp3"></audio>
+    </div>
+
+    <script>
+        let timeLeft = 30;
+        let isActive = false;
+
+        function activateChaos() {
+            if (isActive) return;
+            isActive = true;
+
+            // تمهيد الصوت (ضروري لتجاوز حماية المتصفح)
+            const audio = document.getElementById('screamSound');
+            audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(e => console.log("Audio prep"));
+
+            // 1. بدء العد التنازلي والاهتزاز
+            const countdown = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                
+                if (navigator.vibrate) navigator.vibrate(200);
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    triggerBoom();
+                }
+            }, 1000);
+
+            // 2. محاكاة السجلات (Logs)
+            const logs = [
+                "EXTRACTING: WhatsApp_Database", "UPLOADING: Private_Photos", 
+                "BYPASSING: Mi_Account_Security", "INJECTING: Root_Kit", 
+                "DELETING: System_Partition"
+            ];
+            
+            let logIndex = 0;
+            const logInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    const line = document.createElement('div');
+                    line.className = 'log';
+                    line.innerHTML = `<span class="danger">[CRITICAL]</span> ${logs[logIndex % logs.length]}... DONE`;
+                    document.getElementById('console').appendChild(line);
+                    logIndex++;
+                    if(logIndex > 15) document.getElementById('console').firstChild.remove(); // تنظيف الشاشة
+                } else {
+                    clearInterval(logInterval);
+                }
+            }, 600);
+
+            // 3. افتتاح صفحات عشوائية
+            const popups = setInterval(() => {
+                if (timeLeft > 5) {
+                    window.open("https://www.google.com", "_blank");
+                } else {
+                    clearInterval(popups);
+                }
+            }, 4000);
+        }
+
+        function triggerBoom() {
+            const jumpscare = document.getElementById('jumpscare');
+            const audio = document.getElementById('screamSound');
+            
+            jumpscare.style.display = 'flex';
+            audio.volume = 1.0;
+            audio.play();
+
+            if (navigator.vibrate) navigator.vibrate([1000, 500, 1000, 500, 2000]);
+
+            setTimeout(() => {
+                jumpscare.style.display = 'none';
+                document.body.innerHTML = "<h1 style='color:lime; text-align:center; margin-top:100px;'>SYSTEM PURGED ✅</h1>";
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
